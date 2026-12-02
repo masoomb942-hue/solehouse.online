@@ -32,18 +32,39 @@ document.getElementById('checkout').onclick=()=>{
  checkoutForm.classList.toggle('show');
  if(checkoutForm.classList.contains('show')) checkoutForm.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
-checkoutForm.addEventListener('submit',e=>{
+checkoutForm.addEventListener('submit',async e=>{
  e.preventDefault();
  if(!cart.length){note('Your bag is empty');return}
  const name=document.getElementById('customerName').value.trim();
  const phone=document.getElementById('customerPhone').value.trim();
  const city=document.getElementById('customerCity').value.trim();
  const address=document.getElementById('customerAddress').value.trim();
+ const items=cart.map(x=>({name:x.name,size:String(x.size),quantity:x.qty,unit_price:x.price,subtotal:x.price*x.qty}));
  const lines=cart.map((x,i)=>`${i+1}. ${x.name}\n   Size: ${x.size} | Qty: ${x.qty} | Price: Rs. ${x.price.toLocaleString('en-PK')} | Subtotal: Rs. ${(x.price*x.qty).toLocaleString('en-PK')}`);
  const total=cart.reduce((sum,x)=>sum+x.price*x.qty,0);
  const message=`*SOLE HOUSE — NEW ORDER*\n\n*Customer:* ${name}\n*Mobile:* ${phone}\n*City:* ${city}\n*Delivery address:* ${address}\n\n*ORDER ITEMS*\n${lines.join('\n')}\n\n*Total: Rs. ${total.toLocaleString('en-PK')}*\n*Payment: Cash on Delivery*\n\nPlease confirm my order.`;
- // Navigate directly to WhatsApp so mobile browsers and local-file previews do not block a new tab.
  const whatsappUrl=`https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(message)}`;
+ // Save to Supabase first, then continue to the WhatsApp order message.
+ let saved=false;
+ if(window.SOLE_HOUSE_SUPABASE){
+   try{
+     const {error}=await window.SOLE_HOUSE_SUPABASE.from('orders').insert({
+       user_id:currentUser?.id||null,
+       customer_name:name,
+       customer_phone:phone,
+       city,
+       delivery_address:address,
+       items,
+       total_amount:total,
+       payment_method:'Cash on Delivery',
+       status:'pending'
+     });
+     if(error)throw error;
+     saved=true;
+   }catch(error){console.error('Supabase order save failed:',error);}
+ }
+ if(saved){note('Order saved. Opening WhatsApp…');}
+ else{note('Could not save order to database. Opening WhatsApp…');}
  window.location.href=whatsappUrl;
 });
 render();

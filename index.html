@@ -99,7 +99,7 @@
       <button class="account-submit" type="submit">SEND RESET LINK</button>
       <button class="forgot-password back-to-login" id="backToLogin" type="button">Back to sign in</button>
     </form>
-    <p class="account-footnote">Your account is protected by Supabase authentication. Never share your password with anyone.</p>
+    <p class="account-footnote">Your account details are kept private. Secure sign-in will be enabled once the store authentication service is connected.</p>
   </section>
 </div>
 
@@ -132,6 +132,7 @@
   <small class="secure-note">Your order summary will open in WhatsApp. Review it and press Send to confirm your order.</small>
 </form>
 <small>Cash on Delivery • Orders confirmed on WhatsApp</small></aside><div class="overlay" id="overlay"></div>
+<!-- Supabase JS SDK must load before the project configuration and app script. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <script src="script.js"></script>
