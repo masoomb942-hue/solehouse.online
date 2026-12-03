@@ -11,7 +11,9 @@
 <body>
 <header class="top"><div class="brand">SOLE<span>HOUSE</span></div><small>STORE ADMIN</small></header>
 <main class="wrap">
-<section id="loginView" class="login"><div class="eyebrow">PRIVATE CONTROL PANEL</div><h1>Admin sign in</h1><p class="muted">Sign in with your store admin account.</p><form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">SIGN IN</button></form><p id="loginMsg" class="notice hidden" role="status"></p></section>
+<section id="loginView" class="login"><div class="eyebrow">PRIVATE CONTROL PANEL</div><h1>Admin sign in</h1><p class="muted">Sign in with your store admin account.</p><form id="loginForm"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">SIGN IN</button></form><button type="button" id="forgotPassword" class="btn light">
+  Forgot Password?
+</button><p id="loginMsg" class="notice hidden" role="status"></p></section>
 <section id="dashboard" class="hidden"><div class="head"><div><div class="eyebrow">STORE OVERVIEW</div><h1>Orders dashboard</h1><div id="signedEmail" class="muted"></div></div><div><button id="refresh" class="btn light">Refresh orders</button> <button id="logout" class="btn">Sign out</button></div></div><p id="notice" class="notice hidden" role="status"></p><div class="cards"><div class="card"><span>Total orders</span><strong id="totalOrders">—</strong></div><div class="card"><span>Pending</span><strong id="pendingOrders">—</strong></div><div class="card"><span>Delivered</span><strong id="deliveredOrders">—</strong></div><div class="card"><span>Order value</span><strong id="orderValue">—</strong></div></div><section class="panel"><div class="panel-head"><h2>Recent orders</h2><span class="muted">Newest first</span></div><div class="table-wrap"><table><thead><tr><th>Order / date</th><th>Customer</th><th>Delivery</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="ordersBody"></tbody></table><div id="empty" class="empty hidden">No orders found yet.</div></div></section><p class="foot">Customer order details are visible only to authorized store admins.</p></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
@@ -28,7 +30,24 @@
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!client){loginMsg('Supabase client unavailable. Check configuration and internet.',true);return;}const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){loginMsg(error.message,true);return;}await checkAdmin(data.session);});
  async function updateStatus(id,status,select){select.disabled=true;const {error}=await client.from('orders').update({status}).eq('id',id);select.disabled=false;if(error){msg('Status update failed: '+error.message,true);return;}const found=orders.find(o=>String(o.id)===String(id));if(found)found.status=status;render();msg('Order #'+id+' updated to '+status+'.');}
  $('refresh').addEventListener('click',loadOrders);$('logout').addEventListener('click',async()=>{await client.auth.signOut();show('dashboard',false);show('loginView',true);});
- if(client)client.auth.getSession().then(({data})=>checkAdmin(data.session));else loginMsg('Supabase client unavailable. Check configuration and internet.',true);
+ if(client)client.auth.getSession().then(({data})=>checkAdmin(data.session));else loginMsg('Supabase client unavailable. Check configuration and internet.',true);$('forgotPassword').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+
+  if (!email) {
+    msg('Please enter your email address first.', true);
+    return;
+  }
+
+  const { error } = await client.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://solehouse.online /admin.html'
+  });
+
+  if (error) {
+    msg(error.message, true);
+  } else {
+    msg('Password reset link sent! Check your email.');
+  }
+});
 })();
 </script>
 </body></html>
